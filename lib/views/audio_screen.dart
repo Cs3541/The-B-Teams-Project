@@ -121,8 +121,8 @@ class _AudioListScreenState extends State<AudioListScreen>
                     : Icons.favorite_border,
               ),
               color: _presenter.isFavorite(audio)
-                  ? Theme.of(context).colorScheme.primary
-                  : null,
+                  ? Colors.pink
+                  : Colors.pink,
               onPressed: !_presenter.libraryReady || _presenter.isLibraryBusy
                   ? null
                   : () => _presenter.toggleFavorite(audio),

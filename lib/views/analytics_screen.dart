@@ -48,13 +48,7 @@ class _AnalyticsListScreenState extends State<AnalyticsListScreen> {
     return Scaffold(
       appBar: const AppTopBar(
         title: 'Analytics Tab',
-        titleStyle: TextStyle(
-          fontSize: 24,
-          color: Colors.white60,
-          fontWeight: FontWeight.bold,
-        ),
         centerTitle: true,
-        backgroundColor: Colors.deepPurple,
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -74,7 +68,6 @@ class _AnalyticsListScreenState extends State<AnalyticsListScreen> {
               'Average Amount of Sleep: ${_presenter.getAverageSleep(_logs)} hours',
               style: TextStyle(
                 fontSize: 24,
-                color: Colors.black,
                 fontWeight: FontWeight.bold,
               ),
             ),

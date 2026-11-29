@@ -140,7 +140,6 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
         const SizedBox(height: 4),
         Text(
           description,
-          style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 10),
         Wrap(

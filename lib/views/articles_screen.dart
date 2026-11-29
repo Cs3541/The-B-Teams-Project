@@ -84,7 +84,6 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
               'for healthier sleep.',
               style: TextStyle(
                 fontSize: 16,
-                color: Colors.grey,
               ),
             ),
 
@@ -140,7 +139,6 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
               '${displayedArticles.length} articles found',
               style: const TextStyle(
                 fontWeight: FontWeight.w500,
-                color: Colors.grey,
               ),
             ),
 
@@ -154,7 +152,6 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
                         'No articles found.',
                         style: TextStyle(
                           fontSize: 16,
-                          color: Colors.grey,
                         ),
                       ),
                     )
@@ -207,7 +204,6 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
                                   Text(
                                     '${article.readingTime} min read',
                                     style: const TextStyle(
-                                      color: Colors.grey,
                                       fontSize: 12,
                                     ),
                                   ),

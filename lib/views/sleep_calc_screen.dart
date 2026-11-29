@@ -84,13 +84,7 @@ class _SleepCalcScreenState extends State<SleepCalcScreen> {
     return Scaffold(
       appBar: const AppTopBar(
         title: 'Sleep Calculator',
-        titleStyle: TextStyle(
-          fontSize: 24,
-          color: Colors.white60,
-          fontWeight: FontWeight.bold,
-        ),
         centerTitle: true,
-        backgroundColor: Colors.deepPurple,
       ),
       body: Center(
         child: Column(

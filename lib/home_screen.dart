@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'views/app_top_bar.dart';
 import 'views/sleep_log_screen.dart';
 import 'views/sleep_calc_screen.dart';
-
 import 'views/featured_articles_screen.dart';
 
 class HomeScreen extends StatelessWidget {

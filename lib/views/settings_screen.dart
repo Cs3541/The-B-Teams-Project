@@ -20,22 +20,22 @@ class SettingsScreen extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
-          const Text('Choose a background for the app.'),
+          const Text('Choose a theme for the app.'),
           const SizedBox(height: 16),
-          for (final option in BackgroundColor.values)
+          for (final option in SettingsModel.values)
             ListTile(
               leading: Container(
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: option.color,
+                  color: option.backgroundColor,
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.black26),
                 ),
               ),
               title: Text(option.label),
-              selected: presenter.background == option,
-              trailing: presenter.background == option
+              selected: presenter.theme == option,
+              trailing: presenter.theme == option
                   ? const Icon(Icons.check)
                   : null,
               onTap: () async {
