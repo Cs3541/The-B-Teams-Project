@@ -146,6 +146,7 @@ class _SleepAppTrackerState extends State<SleepAppTracker> {
             colorScheme: ColorScheme.fromSeed(
               seedColor: _settings.theme.backgroundColor,
               secondaryContainer: _settings.theme.backgroundColor,
+              tertiaryContainer: _settings.theme.boxBackground,
             ),
 
           ),

@@ -95,9 +95,12 @@ class _SleepCalcScreenState extends State<SleepCalcScreen> {
             Container(
               padding: EdgeInsets.all(10),
               width: 370,
-              decoration: BoxDecoration(            
-              borderRadius: BorderRadius.circular(15), 
-              border: Border.all(color: Colors.black, width: 3),
+              decoration: BoxDecoration(
+                color: Theme.of(context)
+                  .colorScheme
+                  .tertiaryContainer,
+                borderRadius: BorderRadius.circular(15), 
+                border: Border.all(color: Colors.black, width: 3),
               ),
               child: 
                 Column(
@@ -138,12 +141,17 @@ class _SleepCalcScreenState extends State<SleepCalcScreen> {
                           items: const [
                             DropdownMenuItem(
                               value: true,
-                              child: Text('Years Old'),
+                              child: Text('Years Old',
+                              style: TextStyle(fontSize: 10),
+                              ),
+                              
                             ),
 
                             DropdownMenuItem(
                               value: false,
-                              child: Text('Months Old'),
+                              child: Text('Months Old',
+                              style: TextStyle(fontSize: 10)
+                              ),
                             ),
                           ],
                           onChanged: (value) {
@@ -163,12 +171,16 @@ class _SleepCalcScreenState extends State<SleepCalcScreen> {
                         items: const [
                           DropdownMenuItem(
                             value: true,
-                            child: Text('Enter Time to wake up'),
+                            child: Text('Enter Time to wake up',
+                              style: TextStyle(fontSize: 13)
+                              ),
                           ),
 
                           DropdownMenuItem(
                             value: false,
-                            child: Text('Enter Time to go to bed'),
+                            child: Text('Enter Time to go to bed',
+                              style: TextStyle(fontSize: 13)
+                              ),
                           ),
                         ],
                       onChanged: (value) {
@@ -269,6 +281,9 @@ class _SleepCalcScreenState extends State<SleepCalcScreen> {
         //Table of the CDC's reccommended sleep time by age group
         Container(
           decoration: BoxDecoration(
+            color: Theme.of(context)
+              .colorScheme
+              .tertiaryContainer,
             border: Border.all(color: Colors.black, width: 1),
           ),
           child:
