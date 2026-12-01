@@ -23,8 +23,6 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
 
   TimeOfDay? _bedtime;
   TimeOfDay? _wakeUpTime;
-  int? _sleepQuality;
-  int? _restedRating;
 
   DreamMood? _dreamMood;
   SleepNoteImpact? _sleepNoteImpact;
@@ -224,6 +222,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
         const SizedBox(height: 4),
         Text(
           description,
+          style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -424,13 +423,6 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
       return;
     }
 
-    if (_sleepQuality == null || _restedRating == null) {
-      _showMessage(
-        'Please rate your sleep quality and how rested you feel.',
-      );
-      return;
-    }
-
     final bedtime = _formatBedtime(_bedtime!);
     final wakeUp = _formatWakeUp(_wakeUpTime!, bedtime);
     final duration = wakeUp.difference(bedtime);
@@ -480,8 +472,6 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
         _notesController.clear();
         _sleepNoteImpact = null;
 
-        _sleepQuality = null;
-        _restedRating = null;
         _saving = false;
       });
 
@@ -899,16 +889,6 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
 
                         const SizedBox(height: 20),
 
-                        const SizedBox(height: 20),
-                        _buildRatingSelector(
-                          title: 'Sleep quality',
-                          description: '1 = Very poor    5 = Excellent',
-                          selectedRating: _sleepQuality,
-                          onSelected: (rating) {
-                            setState(() => _sleepQuality = rating);
-                          },
-                        ),
-                        const SizedBox(height: 20),
                         _buildRatingSelector(
                           title: 'How rested did you feel?',
                           description:
@@ -970,43 +950,6 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                 const SizedBox(height: 12),
 
                 _buildWeeklyHistory(weeks),
-                const SizedBox(height: 8),
-                if (_logs.isEmpty)
-                  const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Center(
-                        child: Text(
-                          'No sleep logs yet. Add your first one!',
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  ..._logs.map(
-                    (log) => Card(
-                      child: ListTile(
-                        leading: const CircleAvatar(
-                          child: Icon(Icons.bedtime),
-                        ),
-                        title: Text(log.formattedDuration),
-                        subtitle: Text(
-                          'Bed: ${_formatDateTime(log.bedtime)}\n'
-                          'Wake: ${_formatDateTime(log.wakeUpTime)}\n'
-                          'Sleep quality: '
-                          '${log.sleepQuality ?? 'Not rated'}/5\n'
-                          'How rested: '
-                          '${log.restedRating ?? 'Not rated'}/5',
-                        ),
-                        isThreeLine: true,
-                        trailing: IconButton(
-                          tooltip: 'Delete sleep log',
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () => _deleteLog(log),
-                        ),
-                      ),
-                    ),
-                  ),
               ],
             ),
     );
