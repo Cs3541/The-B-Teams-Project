@@ -182,6 +182,11 @@ class _SleepAppTrackerState extends State<SleepAppTracker> {
               }),
             ),
 
+            filledButtonTheme: FilledButtonThemeData(
+              style: FilledButton.styleFrom(
+                backgroundColor: _settings.theme.buttonBackground,
+              ),
+            ),
           ),
           home: const SplashScreen(),
         ),
