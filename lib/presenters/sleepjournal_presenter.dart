@@ -133,4 +133,27 @@ class SleepJournalPresenter {
 
     _journals.removeWhere((entry) => entry.id == journal.id);
   }
+
+  int get allWordCount {
+    return _journals.fold(0, (total, journal) {
+      final content = journal.content.trim();
+
+      if (content.isEmpty) {
+        return total;
+      }
+
+      final wordCount = content.split(RegExp(r'\s+')).length;
+      return total + wordCount;
+    });
+  }
+
+  int get daysWrittenJournals {
+    final uniqueDays = <String>{};
+
+    for (final journal in _journals) {
+      final formattedDate = '${journal.journalDate.year}-${journal.journalDate.month}-${journal.journalDate.day}';
+      uniqueDays.add(formattedDate);
+    }
+    return uniqueDays.length;
+  }
 }

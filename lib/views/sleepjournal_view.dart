@@ -265,6 +265,58 @@ class _SleepJournalViewState extends State<SleepJournalView> {
               },
             ),
           ),
+          Row(
+            children: [
+              //card for total word count across all journals
+              Expanded(
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  const Icon(Icons.text_fields),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Total Word Count',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    '${_sleepJournalPresenter.allWordCount}',
+                    style: const TextStyle(fontSize: 18,)
+                  ),
+                ],
+              ),
+            ),
+          ),
+              ),
+              // card for unique days with journals written
+              Expanded(
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        const Icon(Icons.calendar_today),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Days written',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,  
+                          )
+                        ),
+                        Text(
+                          '${_sleepJournalPresenter.daysWrittenJournals}',
+                          style: const TextStyle(fontSize: 18)
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
           Expanded(
             child: journals.isEmpty
             ? Center(
