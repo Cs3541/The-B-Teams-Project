@@ -26,9 +26,6 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
   int? _sleepQuality;
   int? _restedRating;
 
-  int? _sleepQuality;
-  int? _restedRating;
-
   DreamMood? _dreamMood;
   SleepNoteImpact? _sleepNoteImpact;
 
@@ -922,9 +919,6 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
 
                         const SizedBox(height: 20),
 
-                            setState(() => _restedRating = rating);
-                          },
-                        ),
                         const SizedBox(height: 20),
                         SizedBox(
                           width: double.infinity,
