@@ -67,8 +67,6 @@ class SleepLog {
     DreamMood? parsedMood;
     SleepNoteImpact? parsedImpact;
 
-    DreamMood? parsedMood;
-
     for (final mood in DreamMood.values) {
       if (mood.name == moodValue) {
         parsedMood = mood;
