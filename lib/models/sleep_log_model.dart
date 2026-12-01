@@ -4,6 +4,11 @@ enum DreamMood {
   bad,
 }
 
+enum SleepNoteImpact {
+  positive,
+  negative,
+}
+
 class SleepLog {
   final String id;
   final DateTime bedtime;
@@ -16,6 +21,10 @@ class SleepLog {
   final String? dreamDescription;
   final DreamMood? dreamMood;
 
+  // Sleep factors and notes
+  final String? sleepNotes;
+  final SleepNoteImpact? sleepNoteImpact;
+
   const SleepLog({
     required this.id,
     required this.bedtime,
@@ -24,6 +33,8 @@ class SleepLog {
     this.restedRating,
     this.dreamDescription,
     this.dreamMood,
+    this.sleepNotes,
+    this.sleepNoteImpact,
   });
 
   Duration get duration => wakeUpTime.difference(bedtime);
@@ -44,17 +55,30 @@ class SleepLog {
       'restedRating': restedRating,
       'dreamDescription': dreamDescription,
       'dreamMood': dreamMood?.name,
+      'sleepNotes': sleepNotes,
+      'sleepNoteImpact': sleepNoteImpact?.name,
     };
   }
 
   factory SleepLog.fromJson(Map<String, dynamic> json) {
     final moodValue = json['dreamMood'] as String?;
+    final impactValue = json['sleepNoteImpact'] as String?;
+
+    DreamMood? parsedMood;
+    SleepNoteImpact? parsedImpact;
 
     DreamMood? parsedMood;
 
     for (final mood in DreamMood.values) {
       if (mood.name == moodValue) {
         parsedMood = mood;
+        break;
+      }
+    }
+
+    for (final impact in SleepNoteImpact.values) {
+      if (impact.name == impactValue) {
+        parsedImpact = impact;
         break;
       }
     }
@@ -67,6 +91,8 @@ class SleepLog {
       restedRating: (json['restedRating'] as num?)?.toInt(),
       dreamDescription: json['dreamDescription'] as String?,
       dreamMood: parsedMood,
+      sleepNotes: json['sleepNotes'] as String?,
+      sleepNoteImpact: parsedImpact,
     );
   }
 }
