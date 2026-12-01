@@ -254,7 +254,10 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
         const SizedBox(height: 6),
         Text(
           'What did you dream about?',
-          style: Theme.of(context).textTheme.bodySmall,
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.primary,
+          ),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -321,7 +324,10 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
         const SizedBox(height: 6),
         Text(
           'What might have affected your sleep?',
-          style: Theme.of(context).textTheme.bodySmall,
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.primary,
+          ),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -583,7 +589,10 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'Dream Journal',
-                    style: Theme.of(context).textTheme.titleSmall,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                 ],
               ),
@@ -623,8 +632,10 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'Sleep Factors & Notes',
-                    style: Theme.of(context)
-                        .textTheme.titleSmall,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                 ],
               ),
@@ -688,7 +699,10 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
             const SizedBox(width: 8),
             Text(
               'Swipe to browse your weeks',
-              style: Theme.of(context).textTheme.bodySmall,
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
           ],
         ),
@@ -731,14 +745,18 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                       const SizedBox(height: 8),
                       Text(
                         '${week.value.length} sleep entries',
-                        style: Theme.of(context)
-                            .textTheme.bodySmall,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Average sleep: ${averageHours.toStringAsFixed(1)} hours',
-                        style: Theme.of(context)
-                            .textTheme.bodySmall,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                       const Divider(height: 20),
                       Expanded(
@@ -755,8 +773,10 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                       Center(
                         child: Text(
                           'Week ${index + 1} of ${weeks.length}',
-                          style: Theme.of(context)
-                              .textTheme.bodySmall,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                         ),
                       ),
                     ],
@@ -930,6 +950,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                               _saving
                                   ? 'Saving...'
                                   : 'Save Sleep Log',
+                                  
                             ),
                           ),
                         ),
