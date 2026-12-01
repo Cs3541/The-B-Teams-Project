@@ -2,7 +2,7 @@ import '../models/sleep_log_model.dart';
 
 class AnalyticsPresenter {
 
-  double getAverageSleep(List<SleepLog> data) {
+  String getAverageSleep(List<SleepLog> data) {
     double totalSleep = 0;
   
     for (int i = 0; i < data.length; i++){
@@ -10,6 +10,7 @@ class AnalyticsPresenter {
       totalSleep += temp.duration.inMinutes / 60; // Convert duration to hours
     }
     double avgSleep = totalSleep/data.length;
-    return double.parse((avgSleep).toStringAsFixed(2));
+    double minutes = (avgSleep - avgSleep.toInt()) * 60;
+    return "${avgSleep.toInt()} hours and ${minutes.round()} minutes";
 }
 }
