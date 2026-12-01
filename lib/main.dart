@@ -149,6 +149,37 @@ class _SleepAppTrackerState extends State<SleepAppTracker> {
               tertiaryContainer: _settings.theme.boxBackground,
             ),
 
+            timePickerTheme: TimePickerThemeData(
+              backgroundColor: _settings.theme.backgroundColor,
+              hourMinuteColor: 
+                WidgetStateColor.resolveWith((Set<WidgetState> states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return _settings.theme.topBarBackground;
+                  }else {
+                    return _settings.theme.boxBackground;
+                  }
+                },
+              ),
+              hourMinuteTextColor: _settings.theme.textColor,
+              dayPeriodColor:
+                WidgetStateColor.resolveWith((Set<WidgetState> states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return _settings.theme.topBarBackground;
+                  }else {
+                    return _settings.theme.boxBackground;
+                  }
+                },
+              ),
+              dayPeriodTextColor: _settings.theme.textColor,
+              dialBackgroundColor: _settings.theme.boxBackground,
+              dialHandColor: _settings.theme.topBarBackground,
+              dialTextColor: MaterialStateColor.resolveWith((states) {
+                if (states.contains(MaterialState.selected)) {
+                  return _settings.theme.textColor;
+                }
+                return _settings.theme.textColor;
+              }),
+            ),
           ),
           home: const SplashScreen(),
         ),
