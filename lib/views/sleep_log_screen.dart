@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'app_top_bar.dart';
-
 import '../models/sleep_log_model.dart';
 import '../presenters/sleep_log_presenter.dart';
 
@@ -15,12 +14,26 @@ class SleepLogScreen extends StatefulWidget {
 class _SleepLogScreenState extends State<SleepLogScreen> {
   final SleepLogPresenter _presenter = SleepLogPresenter();
 
+  final TextEditingController _notesController =
+      TextEditingController();
+  final TextEditingController _dreamController =
+      TextEditingController();
+
+  final PageController _weekController = PageController();
+
   TimeOfDay? _bedtime;
   TimeOfDay? _wakeUpTime;
   int? _sleepQuality;
   int? _restedRating;
 
+  int? _sleepQuality;
+  int? _restedRating;
+
+  DreamMood? _dreamMood;
+  SleepNoteImpact? _sleepNoteImpact;
+
   List<SleepLog> _logs = [];
+
   bool _loading = true;
   bool _saving = false;
 
@@ -28,6 +41,14 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
   void initState() {
     super.initState();
     _loadLogs();
+  }
+
+  @override
+  void dispose() {
+    _notesController.dispose();
+    _dreamController.dispose();
+    _weekController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadLogs() async {
@@ -48,8 +69,17 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
     }
   }
 
-  DateTime _combineDateAndTime(DateTime date, TimeOfDay time) {
-    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+  DateTime _combineDateAndTime(
+    DateTime date,
+    TimeOfDay time,
+  ) {
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
   }
 
   DateTime _formatBedtime(TimeOfDay time) {
@@ -63,7 +93,10 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
     return result;
   }
 
-  DateTime _formatWakeUp(TimeOfDay time, DateTime bedtime) {
+  DateTime _formatWakeUp(
+    TimeOfDay time,
+    DateTime bedtime,
+  ) {
     var result = _combineDateAndTime(bedtime, time);
 
     if (!result.isAfter(bedtime)) {
@@ -73,7 +106,9 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
     return result;
   }
 
-  Future<void> _pickTime({required bool isBedtime}) async {
+  Future<void> _pickTime({
+    required bool isBedtime,
+  }) async {
     final selected = await showTimePicker(
       context: context,
       initialTime: isBedtime
@@ -93,7 +128,9 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
   }
 
   Duration? get _previewDuration {
-    if (_bedtime == null || _wakeUpTime == null) return null;
+    if (_bedtime == null || _wakeUpTime == null) {
+      return null;
+    }
 
     final bedtime = _formatBedtime(_bedtime!);
     final wakeUp = _formatWakeUp(_wakeUpTime!, bedtime);
@@ -110,6 +147,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
   String _formatDuration(Duration duration) {
     final hours = duration.inHours;
     final minutes = duration.inMinutes % 60;
+
     return '$hours hr $minutes min';
   }
 
@@ -119,9 +157,58 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
   }
 
   String _formatDateTime(DateTime dateTime) {
-    final date = MaterialLocalizations.of(context).formatMediumDate(dateTime);
-    final time = TimeOfDay.fromDateTime(dateTime).format(context);
+    final date = MaterialLocalizations.of(context)
+        .formatMediumDate(dateTime);
+
+    final time =
+        TimeOfDay.fromDateTime(dateTime).format(context);
+
     return '$date at $time';
+  }
+
+  // Get the Monday of the week containing this date.
+  DateTime _weekStart(DateTime date) {
+    final day = DateTime(date.year, date.month, date.day);
+
+    return day.subtract(
+      Duration(days: day.weekday - DateTime.monday),
+    );
+  }
+
+  // Group sleep logs into weeks, newest week first.
+  List<MapEntry<DateTime, List<SleepLog>>> get _weeklyGroups {
+    final groups = <DateTime, List<SleepLog>>{};
+
+    for (final log in _logs) {
+      final week = _weekStart(log.bedtime);
+
+      groups.putIfAbsent(week, () => []);
+      groups[week]!.add(log);
+    }
+
+    final entries = groups.entries.toList();
+
+    for (final entry in entries) {
+      entry.value.sort(
+        (a, b) => b.bedtime.compareTo(a.bedtime),
+      );
+    }
+
+    entries.sort(
+      (a, b) => b.key.compareTo(a.key),
+    );
+
+    return entries;
+  }
+
+  String _formatWeek(DateTime start) {
+    final end = start.add(const Duration(days: 6));
+
+    final formatter =
+        MaterialLocalizations.of(context);
+
+    return '${formatter.formatMediumDate(start)} – '
+        '${formatter.formatMediumDate(end)}';
   }
 
   Widget _buildRatingSelector({
@@ -159,9 +246,179 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
     );
   }
 
+  // DREAM JOURNAL SECTION
+  Widget _buildDreamNotesSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Dream Journal',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'What did you dream about?',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _dreamController,
+          maxLines: 4,
+          maxLength: 1000,
+          decoration: const InputDecoration(
+            hintText: 'Write down anything you remember about your dream...',
+            border: OutlineInputBorder(),
+            alignLabelWithHint: true,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'How did the dream feel?',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          children: [
+            ChoiceChip(
+              avatar: const Icon(
+                Icons.sentiment_satisfied_outlined,
+                size: 18,
+              ),
+              label: const Text('Good'),
+              selected: _dreamMood == DreamMood.good,
+              onSelected: (_) {
+                setState(() => _dreamMood = DreamMood.good);
+              },
+            ),
+            ChoiceChip(
+              avatar: const Icon(
+                Icons.sentiment_dissatisfied_outlined,
+                size: 18,
+              ),
+              label: const Text('Bad'),
+              selected: _dreamMood == DreamMood.bad,
+              onSelected: (_) {
+                setState(() => _dreamMood = DreamMood.bad);
+              },
+            ),
+          ],
+        ),
+        if (_dreamMood != null)
+          TextButton(
+            onPressed: () => setState(() => _dreamMood = null),
+            child: const Text('Clear dream mood'),
+          ),
+      ],
+    );
+  }
+
+  // SLEEP FACTORS SECTION
+  Widget _buildSleepNotesSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Sleep Factors & Notes',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'What might have affected your sleep?',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _notesController,
+          maxLines: 4,
+          maxLength: 500,
+          decoration: const InputDecoration(
+            hintText:
+                'Examples: Exercised today, drank coffee late, '
+                'felt stressed, had a relaxing evening...',
+            border: OutlineInputBorder(),
+            alignLabelWithHint: true,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'How did these factors affect your sleep?',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          children: [
+            ChoiceChip(
+              avatar: const Icon(
+                Icons.thumb_up_outlined,
+                size: 18,
+              ),
+              label: const Text('Positive'),
+              selected:
+                  _sleepNoteImpact == SleepNoteImpact.positive,
+              onSelected: (_) {
+                setState(() {
+                  _sleepNoteImpact = SleepNoteImpact.positive;
+                });
+              },
+            ),
+            ChoiceChip(
+              avatar: const Icon(
+                Icons.thumb_down_outlined,
+                size: 18,
+              ),
+              label: const Text('Negative'),
+              selected:
+                  _sleepNoteImpact == SleepNoteImpact.negative,
+              onSelected: (_) {
+                setState(() {
+                  _sleepNoteImpact = SleepNoteImpact.negative;
+                });
+              },
+            ),
+          ],
+        ),
+        if (_sleepNoteImpact != null)
+          TextButton(
+            onPressed: () {
+              setState(() => _sleepNoteImpact = null);
+            },
+            child: const Text('Clear impact selection'),
+          ),
+      ],
+    );
+  }
+
   Future<void> _saveLog() async {
     if (_bedtime == null || _wakeUpTime == null) {
-      _showMessage('Please select both bedtime and wake-up time.');
+      _showMessage(
+        'Please select both bedtime and wake-up time.',
+      );
+      return;
+    }
+
+    if (_sleepQuality == null || _restedRating == null) {
+      _showMessage(
+        'Please rate your sleep quality and how rested you feel.',
+      );
+      return;
+    }
+
+    final dream = _dreamController.text.trim();
+    final notes = _notesController.text.trim();
+
+    if (dream.isNotEmpty && _dreamMood == null) {
+      _showMessage(
+        'Please choose whether your dream was good or bad.',
+      );
+      return;
+    }
+
+    if (notes.isNotEmpty && _sleepNoteImpact == null) {
+      _showMessage(
+        'Please select whether your sleep factors were positive or negative.',
+      );
       return;
     }
 
@@ -192,6 +449,10 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
       wakeUpTime: wakeUp,
       sleepQuality: _sleepQuality,
       restedRating: _restedRating,
+      dreamDescription: dream.isEmpty ? null : dream,
+      dreamMood: dream.isEmpty ? null : _dreamMood,
+      sleepNotes: notes.isEmpty ? null : notes,
+      sleepNoteImpact: notes.isEmpty ? null : _sleepNoteImpact,
     );
 
     try {
@@ -205,8 +466,18 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
 
       setState(() {
         _logs = updatedLogs;
+
         _bedtime = null;
         _wakeUpTime = null;
+
+        _sleepQuality = null;
+        _restedRating = null;
+
+        _dreamController.clear();
+        _dreamMood = null;
+        _notesController.clear();
+        _sleepNoteImpact = null;
+
         _sleepQuality = null;
         _restedRating = null;
         _saving = false;
@@ -228,7 +499,9 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
       if (!mounted) return;
 
       setState(() {
-        _logs.removeWhere((item) => item.id == log.id);
+        _logs.removeWhere(
+          (item) => item.id == log.id,
+        );
       });
 
       _showMessage('Sleep log deleted.');
@@ -244,14 +517,274 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
     );
   }
 
+  Widget _buildSleepHistoryCard(SleepLog log) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const CircleAvatar(
+                  child: Icon(Icons.bedtime),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        MaterialLocalizations.of(context)
+                            .formatFullDate(log.bedtime),
+                        style: Theme.of(context)
+                            .textTheme.titleMedium,
+                      ),
+                      Text(
+                        log.formattedDuration,
+                        style: Theme.of(context)
+                            .textTheme.titleLarge,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Delete sleep log',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _deleteLog(log),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text('Bedtime: ${_formatDateTime(log.bedtime)}'),
+            Text('Wake-up: ${_formatDateTime(log.wakeUpTime)}'),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Sleep quality: ${log.sleepQuality ?? 'Not rated'}/5',
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'Rested: ${log.restedRating ?? 'Not rated'}/5',
+                  ),
+                ),
+              ],
+            ),
+
+            // Display dream journal entry in history.
+            if (log.dreamDescription != null &&
+                log.dreamDescription!.isNotEmpty) ...[
+              const Divider(height: 24),
+              Row(
+                children: [
+                  const Icon(Icons.nightlight_round, size: 18),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Dream Journal',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(log.dreamDescription!),
+              if (log.dreamMood != null) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Chip(
+                    avatar: Icon(
+                      log.dreamMood == DreamMood.good
+                          ? Icons.sentiment_satisfied_outlined
+                          : Icons.sentiment_dissatisfied_outlined,
+                      size: 16,
+                    ),
+                    label: Text(
+                      log.dreamMood == DreamMood.good
+                          ? 'Good dream'
+                          : 'Bad dream',
+                    ),
+                  ),
+                ),
+              ],
+            ],
+
+            // Display sleep factors in history.
+            if (log.sleepNotes != null &&
+                log.sleepNotes!.isNotEmpty) ...[
+              const Divider(height: 24),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.notes,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Sleep Factors & Notes',
+                    style: Theme.of(context)
+                        .textTheme.titleSmall,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(log.sleepNotes!),
+              if (log.sleepNoteImpact != null) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Chip(
+                    avatar: Icon(
+                      log.sleepNoteImpact ==
+                              SleepNoteImpact.positive
+                          ? Icons.thumb_up_outlined
+                          : Icons.thumb_down_outlined,
+                      size: 16,
+                    ),
+                    label: Text(
+                      log.sleepNoteImpact ==
+                              SleepNoteImpact.positive
+                          ? 'Positive impact'
+                          : 'Negative impact',
+                    ),
+                    backgroundColor:
+                        log.sleepNoteImpact ==
+                                SleepNoteImpact.positive
+                            ? colorScheme.primaryContainer
+                            : colorScheme.errorContainer,
+                  ),
+                ),
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWeeklyHistory(
+    List<MapEntry<DateTime, List<SleepLog>>> weeks,
+  ) {
+    if (weeks.isEmpty) {
+      return const Card(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Center(
+            child: Text(
+              'No sleep logs yet. Add your first one!',
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.swipe, size: 18),
+            const SizedBox(width: 8),
+            Text(
+              'Swipe to browse your weeks',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 470,
+          child: PageView.builder(
+            controller: _weekController,
+            itemCount: weeks.length,
+            itemBuilder: (context, index) {
+              final week = weeks[index];
+
+              final totalMinutes = week.value.fold<int>(
+                0,
+                (total, log) =>
+                    total + log.duration.inMinutes,
+              );
+
+              final averageHours =
+                  week.value.isEmpty
+                      ? 0.0
+                      : totalMinutes /
+                          week.value.length /
+                          60;
+
+              return Card(
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _formatWeek(week.key),
+                        style: Theme.of(context)
+                            .textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${week.value.length} sleep entries',
+                        style: Theme.of(context)
+                            .textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Average sleep: ${averageHours.toStringAsFixed(1)} hours',
+                        style: Theme.of(context)
+                            .textTheme.bodySmall,
+                      ),
+                      const Divider(height: 20),
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: week.value.length,
+                          itemBuilder: (context, logIndex) {
+                            return _buildSleepHistoryCard(
+                              week.value[logIndex],
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Center(
+                        child: Text(
+                          'Week ${index + 1} of ${weeks.length}',
+                          style: Theme.of(context)
+                              .textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final preview = _previewDuration;
+    final weeks = _weeklyGroups;
 
     return Scaffold(
       appBar: const AppTopBar(title: 'Sleep Log'),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -259,35 +792,52 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Record Your Sleep',
-                          style: Theme.of(context).textTheme.titleLarge,
+                          style: Theme.of(context)
+                              .textTheme.titleLarge,
                         ),
                         const SizedBox(height: 8),
                         const Text(
                           'Choose when you went to bed and when you woke up.',
                         ),
                         const SizedBox(height: 20),
+
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.bedtime),
                           title: const Text('Bedtime'),
-                          subtitle: Text(_formatTime(_bedtime)),
-                          trailing: const Icon(Icons.access_time),
-                          onTap: () => _pickTime(isBedtime: true),
+                          subtitle: Text(
+                            _formatTime(_bedtime),
+                          ),
+                          trailing:
+                              const Icon(Icons.access_time),
+                          onTap: () =>
+                              _pickTime(isBedtime: true),
                         ),
+
                         const Divider(),
+
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.wb_sunny_outlined),
+                          leading: const Icon(
+                            Icons.wb_sunny_outlined,
+                          ),
                           title: const Text('Wake-up time'),
-                          subtitle: Text(_formatTime(_wakeUpTime)),
-                          trailing: const Icon(Icons.access_time),
-                          onTap: () => _pickTime(isBedtime: false),
+                          subtitle: Text(
+                            _formatTime(_wakeUpTime),
+                          ),
+                          trailing:
+                              const Icon(Icons.access_time),
+                          onTap: () =>
+                              _pickTime(isBedtime: false),
                         ),
+
                         const SizedBox(height: 12),
+
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(16),
@@ -295,24 +845,44 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                             color: Theme.of(context)
                                 .colorScheme
                                 .secondaryContainer,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius:
+                                BorderRadius.circular(12),
                           ),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
                             children: [
-                              const Text('Total sleep duration'),
+                              const Text(
+                                'Total sleep duration',
+                              ),
                               const SizedBox(height: 6),
                               Text(
                                 preview == null
                                     ? '--'
                                     : _formatDuration(preview),
                                 style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall,
+                                    .textTheme.headlineSmall,
                               ),
                             ],
                           ),
                         ),
+
+                        const SizedBox(height: 20),
+
+                        _buildRatingSelector(
+                          title: 'Sleep quality',
+                          description:
+                              '1 = Very poor    5 = Excellent',
+                          selectedRating: _sleepQuality,
+                          onSelected: (rating) {
+                            setState(() {
+                              _sleepQuality = rating;
+                            });
+                          },
+                        ),
+
+                        const SizedBox(height: 20),
+
                         const SizedBox(height: 20),
                         _buildRatingSelector(
                           title: 'Sleep quality',
@@ -329,6 +899,30 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                               '1 = Not rested    5 = Very well rested',
                           selectedRating: _restedRating,
                           onSelected: (rating) {
+                            setState(() {
+                              _restedRating = rating;
+                            });
+                          },
+                        ),
+
+                        const SizedBox(height: 24),
+
+                        const Divider(),
+
+                        const SizedBox(height: 16),
+
+                        _buildDreamNotesSection(),
+
+                        const SizedBox(height: 24),
+
+                        const Divider(),
+
+                        const SizedBox(height: 16),
+
+                        _buildSleepNotesSection(),
+
+                        const SizedBox(height: 20),
+
                             setState(() => _restedRating = rating);
                           },
                         ),
@@ -336,10 +930,13 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                         SizedBox(
                           width: double.infinity,
                           child: FilledButton.icon(
-                            onPressed: _saving ? null : _saveLog,
+                            onPressed:
+                                _saving ? null : _saveLog,
                             icon: const Icon(Icons.save),
                             label: Text(
-                              _saving ? 'Saving...' : 'Save Sleep Log',
+                              _saving
+                                  ? 'Saving...'
+                                  : 'Save Sleep Log',
                             ),
                           ),
                         ),
@@ -347,11 +944,18 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
                     ),
                   ),
                 ),
+
                 const SizedBox(height: 24),
+
                 Text(
-                  'Sleep History',
-                  style: Theme.of(context).textTheme.titleLarge,
+                  'Weekly Sleep History',
+                  style: Theme.of(context)
+                      .textTheme.titleLarge,
                 ),
+
+                const SizedBox(height: 12),
+
+                _buildWeeklyHistory(weeks),
                 const SizedBox(height: 8),
                 if (_logs.isEmpty)
                   const Card(
