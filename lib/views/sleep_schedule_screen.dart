@@ -186,11 +186,17 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen>
   Widget _summary() {
     final now = DateTime.now();
     final monday = DateTime(now.year, now.month, now.day - now.weekday + 1);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Weekly sleep', style: Theme.of(context).textTheme.titleLarge),
-        if (_logs == null)
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Weekly sleep', style: Theme.of(context).textTheme.titleLarge),
+          if (_logs == null)
           TextButton(
             onPressed: _refreshLogs,
             child: const Text('Load sleep logs'),
@@ -209,7 +215,8 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen>
                 now: now,
               ),
             ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -260,6 +267,9 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen>
             ),
             for (var day = 1; day <= 7; day++)
               ListTile(
+                tileColor: _days.containsKey(day)
+                    ? Theme.of(context).colorScheme.tertiaryContainer
+                    : Theme.of(context).colorScheme.tertiaryContainer,
                 title: Text(_weekdays[day - 1]),
                 subtitle: Text(switch (_days[day]) {
                   final entry? =>
@@ -281,24 +291,33 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen>
               controller: _goal,
               enabled: !_busy,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Weekly sleep goal (minutes)',
+                filled: true,
+                fillColor: Theme.of(context).colorScheme.tertiaryContainer,
               ),
             ),
             if (_alerts.supported) ...[
               if (_permissions['notifications'] != true)
                 TextButton(
                   onPressed: _alerts.requestNotifications,
+                  style: TextButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                  ),
                   child: const Text('Allow notifications'),
                 ),
               if (_permissions['exact'] != true)
                 TextButton(
                   onPressed: _alerts.requestExactAlarms,
+                  style: TextButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                  ),
                   child: const Text('Allow exact wake alarms'),
                 ),
             ] else
               const Text('Scheduled alerts are available on Android.'),
             SwitchListTile(
+              tileColor: Theme.of(context).colorScheme.tertiaryContainer,
               title: const Text('Bedtime reminders'),
               value: _bedtime,
               onChanged: _busy || !_alerts.supported
@@ -306,6 +325,7 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen>
                   : (value) => setState(() => _bedtime = value),
             ),
             SwitchListTile(
+              tileColor: Theme.of(context).colorScheme.tertiaryContainer,
               title: const Text('Wake alarms'),
               value: _wake,
               onChanged: _busy || !_alerts.supported
@@ -313,6 +333,7 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen>
                   : (value) => setState(() => _wake = value),
             ),
             SwitchListTile(
+              tileColor: Theme.of(context).colorScheme.tertiaryContainer,
               title: const Text('Weekly recap'),
               subtitle: Text(
                 '${_weekdays[_presenter.settings.recapWeekday - 1]} at ${_time(_presenter.settings.recapTime)}',
@@ -323,6 +344,7 @@ class _SleepScheduleScreenState extends State<SleepScheduleScreen>
                   : (value) => setState(() => _recap = value),
             ),
             SwitchListTile(
+              tileColor: Theme.of(context).colorScheme.tertiaryContainer,
               title: const Text('Missed weekly goal alerts'),
               value: _review,
               onChanged: _busy || !_alerts.supported

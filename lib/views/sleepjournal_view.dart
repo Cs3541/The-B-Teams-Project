@@ -213,7 +213,10 @@ class _SleepJournalViewState extends State<SleepJournalView> {
             children: [
               Text(
                 formattedDate,
-                style: Theme.of(context).textTheme.bodySmall,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
               const SizedBox(height: 8),
               Text(journal.content),
