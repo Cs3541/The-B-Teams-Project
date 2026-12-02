@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 
 import '../models/sleep_log_model.dart';
+import '../models/sleep_alerts_model.dart';
 
 /// Stores each signed-in user's sleep logs in Firebase Realtime Database.
 ///
@@ -37,6 +38,7 @@ class SleepLogPresenter {
     final snapshot = await _logsReference(userId).get();
 
     if (!snapshot.exists || snapshot.value == null) {
+      await _cacheLogs([]);
       return [];
     }
 
@@ -73,6 +75,7 @@ class SleepLogPresenter {
       (a, b) => b.bedtime.compareTo(a.bedtime),
     );
 
+    await _cacheLogs(logs);
     return logs;
   }
 
@@ -92,5 +95,14 @@ class SleepLogPresenter {
     await _logsReference(userId)
         .child(id)
         .remove();
+    try {
+      await SleepAlertsModel().removeLog(id);
+    } catch (_) {}
+  }
+
+  Future<void> _cacheLogs(List<SleepLog> logs) async {
+    try {
+      await SleepAlertsModel().updateLogs(logs);
+    } catch (_) {}
   }
 }
