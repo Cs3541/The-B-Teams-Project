@@ -52,7 +52,158 @@ class _SleepAppTrackerState extends State<SleepAppTracker> {
           title: 'Sweet Dreams',
           theme: ThemeData(
             primarySwatch: Colors.blue,
-            scaffoldBackgroundColor: _settings.background.color,
+            
+            scaffoldBackgroundColor: _settings.theme.backgroundColor,
+            
+            elevatedButtonTheme: ElevatedButtonThemeData(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _settings.theme.buttonBackground,
+                foregroundColor: _settings.theme.textColor,
+                ),
+            ),
+            
+            textTheme: Theme.of(context).textTheme.apply(
+              bodyColor: _settings.theme.textColor,
+            ),
+
+            bottomNavigationBarTheme: BottomNavigationBarThemeData(
+              backgroundColor: _settings.theme.bottomBarBackground,
+              selectedItemColor: _settings.theme.selectedIcon,
+              unselectedItemColor: _settings.theme.unselectedIcon,
+            ),
+
+            appBarTheme: AppBarTheme(
+              backgroundColor: _settings.theme.topBarBackground,
+              titleTextStyle: TextStyle(
+                color: _settings.theme.textColor,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                ),
+            ),
+
+            inputDecorationTheme: InputDecorationTheme(
+              filled: true,
+              fillColor: _settings.theme.boxBackground,
+              prefixIconColor: _settings.theme.textColor,
+              hintStyle: TextStyle(
+                color: _settings.theme.textColor
+              ),
+              labelStyle: TextStyle(
+                color: _settings.theme.textColor
+              )
+            ),
+
+            canvasColor: _settings.theme.buttonBackground,
+
+            iconTheme: IconThemeData(
+              color: _settings.theme.textColor
+            ), // Default enabled arrow color
+
+            cardTheme: CardThemeData(
+              color: _settings.theme.boxBackground,
+            ),
+
+            listTileTheme: ListTileThemeData(
+              iconColor: _settings.theme.textColor,
+              selectedColor: _settings.theme.textColor,
+              textColor: _settings.theme.textColor,
+            ),
+
+            floatingActionButtonTheme: FloatingActionButtonThemeData(
+              foregroundColor: _settings.theme.textColor,
+              backgroundColor: _settings.theme.buttonBackground,
+            ),
+
+            dialogTheme: DialogThemeData(
+              backgroundColor: _settings.theme.backgroundColor,
+            ),
+
+            textButtonTheme: TextButtonThemeData(
+              style: TextButton.styleFrom(
+                foregroundColor: _settings.theme.textColor,
+              ),
+            ),
+            
+            iconButtonTheme: IconButtonThemeData(
+              style: IconButton.styleFrom(
+                foregroundColor: _settings.theme.textColor,
+                //backgroundColor: ,
+              ),
+            ),
+
+            chipTheme: ChipThemeData(
+              selectedColor: _settings.theme.topBarBackground,
+              labelStyle: TextStyle(
+                color: _settings.theme.textColor,
+                fontWeight: FontWeight.bold,
+              ),
+              backgroundColor: _settings.theme.buttonBackground,
+              side: BorderSide(
+                color: _settings.theme.boxBackground,
+              )
+            ),
+
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: _settings.theme.backgroundColor,
+              primary: _settings.theme.textColor,
+              primaryContainer: _settings.theme.buttonBackground,
+              secondaryContainer: _settings.theme.backgroundColor,
+              tertiaryContainer: _settings.theme.boxBackground,
+            ),
+
+            timePickerTheme: TimePickerThemeData(
+              backgroundColor: _settings.theme.backgroundColor,
+              hourMinuteColor: 
+                WidgetStateColor.resolveWith((Set<WidgetState> states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return _settings.theme.topBarBackground;
+                  }else {
+                    return _settings.theme.boxBackground;
+                  }
+                },
+              ),
+              hourMinuteTextColor: _settings.theme.textColor,
+              dayPeriodColor:
+                WidgetStateColor.resolveWith((Set<WidgetState> states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return _settings.theme.topBarBackground;
+                  }else {
+                    return _settings.theme.boxBackground;
+                  }
+                },
+              ),
+              dayPeriodTextColor: _settings.theme.textColor,
+              dialBackgroundColor: _settings.theme.boxBackground,
+              dialHandColor: _settings.theme.topBarBackground,
+              dialTextColor: MaterialStateColor.resolveWith((states) {
+                if (states.contains(MaterialState.selected)) {
+                  return _settings.theme.textColor;
+                }
+                return _settings.theme.textColor;
+              }),
+            ),
+
+            filledButtonTheme: FilledButtonThemeData(
+              style: FilledButton.styleFrom(
+                backgroundColor: _settings.theme.buttonBackground,
+                foregroundColor: _settings.theme.textColor,
+              ),
+            ),
+
+            switchTheme: SwitchThemeData(
+              thumbColor: MaterialStateProperty.resolveWith((states) {
+                if (states.contains(MaterialState.selected)) {
+                  return _settings.theme.topBarBackground;
+                }
+                return _settings.theme.boxBackground;
+              }),
+              trackColor: MaterialStateProperty.resolveWith((states) {
+                if (states.contains(MaterialState.selected)) {
+                  return _settings.theme.buttonBackground;
+                }
+                return _settings.theme.buttonBackground;
+              }),
+            ),
           ),
           home: const SplashScreen(),
         ),

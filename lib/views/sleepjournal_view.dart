@@ -16,6 +16,23 @@ class _SleepJournalViewState extends State<SleepJournalView> {
 
   String _searchQuery = '';
 
+  @override
+  void initState() {
+    super.initState();
+    _loadJournals();
+  }
+
+  Future<void> _loadJournals() async {
+    try {
+      await _sleepJournalPresenter.loadJournals();
+
+      if (!mounted) return;
+      setState(() {});
+    } catch (e) {
+      debugPrint('Error loading journals: $e');
+    }
+  }
+
   Future<void> _showAddJournalDialog() async {
     final titleController = TextEditingController();
     final contentController = TextEditingController();
@@ -155,29 +172,27 @@ class _SleepJournalViewState extends State<SleepJournalView> {
       }
     );
     if(shouldEdit == true && mounted){
-      _sleepJournalPresenter.editJournal(
+      await _sleepJournalPresenter.editJournal(
         journal: journal,
         newTitle: titleController.text.trim(),
         newContent: contentController.text.trim(),
         originalDate: journal.journalDate,
       );
-      if (!mounted) return;
+      if(!mounted) return;
       setState(() {});
     }
   }
-  Future<void> _deleteJournal(SleepJournal journal) async {
-      await _sleepJournalPresenter.deleteJournals(journal);
 
-      if (!mounted) return;
-      setState(() {});
-    
+  void _deleteJournal(SleepJournal journal){
+    setState(() {
+      _sleepJournalPresenter.deleteJournals(journal);
+    });
   }
 
   Widget _buildJournalCard(SleepJournal journal){
     final formattedDate = DateFormat(
       'MMMM dd, yyyy | h:mm a',
     ).format(journal.journalDate);
-
     return Card(
       margin: const EdgeInsets.symmetric(
         horizontal: 12,
@@ -198,7 +213,10 @@ class _SleepJournalViewState extends State<SleepJournalView> {
             children: [
               Text(
                 formattedDate,
-                style: Theme.of(context).textTheme.bodySmall,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
               const SizedBox(height: 8),
               Text(journal.content),
@@ -226,23 +244,6 @@ class _SleepJournalViewState extends State<SleepJournalView> {
   }
 
   @override
-  void initState() {
-    super.initState();
-    _loadJournals();
-  }
-
-  Future<void> _loadJournals() async {
-    try {
-      await _sleepJournalPresenter.loadJournals();
-
-      if (!mounted) return;
-      setState((){});
-    } catch (e) {
-      debugPrint('Error loading journals $e');
-    }
-  }
-
-  @override
   Widget build( BuildContext context){
     final journals = _sleepJournalPresenter.searchJournals(
       _searchQuery,
@@ -266,6 +267,58 @@ class _SleepJournalViewState extends State<SleepJournalView> {
                 });
               },
             ),
+          ),
+          Row(
+            children: [
+              //card for total word count across all journals
+              Expanded(
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  const Icon(Icons.text_fields),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Total Word Count',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    '${_sleepJournalPresenter.allWordCount}',
+                    style: const TextStyle(fontSize: 18,)
+                  ),
+                ],
+              ),
+            ),
+          ),
+              ),
+              // card for unique days with journals written
+              Expanded(
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        const Icon(Icons.calendar_today),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Days written',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,  
+                          )
+                        ),
+                        Text(
+                          '${_sleepJournalPresenter.daysWrittenJournals}',
+                          style: const TextStyle(fontSize: 18)
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           Expanded(
             child: journals.isEmpty
@@ -292,40 +345,3 @@ class _SleepJournalViewState extends State<SleepJournalView> {
     );
   }
 }
-
-
-/*
-  @override
-  void initState() {
-    super.initState();
-  }
-  
-  @override
-  Widget build(BuildContext context) {
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Sleep Journal'),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: TextField(
-              decoration: const InputDecoration(
-                hintText: 'Search sleep journal entries...',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (value) {
-                setState(() {
-                  _searchQuery = value;
-                });
-              },
-            ), //Textfield
-          ), //Padding
-        ]
-      ),
-    );
-  }
-*/
