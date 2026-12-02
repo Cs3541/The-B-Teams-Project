@@ -1,20 +1,56 @@
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'views/app_top_bar.dart';
 import 'views/sleep_log_screen.dart';
 import 'views/sleep_calc_screen.dart';
 import 'views/checklist_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _streakCount = 0;
+  bool _isChecklistCompleteToday = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStreakCount();
+  }
+
+  // Get today's date in the same format as ChecklistScreen.
+  String _getTodayDate() {
+    final now = DateTime.now();
+    return '${now.year}-${now.month}-${now.day}';
+  }
+
+  // Load streak and today's checklist completion status.
+  Future<void> _loadStreakCount() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    if (!mounted) return;
+
+    setState(() {
+      _streakCount = prefs.getInt('streakCount') ?? 0;
+
+      _isChecklistCompleteToday =
+          prefs.getString('lastCompletedDate') == _getTodayDate();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const AppTopBar(title: 'Home'),
+
       body: Stack(
         children: [
-          // Main Home Screen Content
           Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -29,7 +65,6 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 24),
 
-                // Log My Sleep Button
                 ElevatedButton.icon(
                   onPressed: () {
                     Navigator.push(
@@ -45,15 +80,17 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 16),
 
-                // Daily Check List Button
                 ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
+                  onPressed: () async {
+                    await Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (context) => const ChecklistScreen(),
                       ),
                     );
+
+                    // Refresh streak and fire icon when returning.
+                    await _loadStreakCount();
                   },
                   icon: const Icon(Icons.checklist),
                   label: const Text('Daily Check List'),
@@ -61,7 +98,6 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 16),
 
-                // Calculate Sleep Schedule Button
                 ElevatedButton.icon(
                   onPressed: () {
                     Navigator.push(
@@ -88,27 +124,38 @@ class HomeScreen extends StatelessWidget {
                 vertical: 8,
               ),
               decoration: BoxDecoration(
-                color: Colors.orange.withOpacity(0.15),
+                color: _isChecklistCompleteToday
+                    ? Colors.orange.withOpacity(0.15)
+                    : Colors.grey.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: Colors.orange,
+                  color: _isChecklistCompleteToday
+                      ? Colors.orange
+                      : Colors.grey,
                   width: 1.5,
                 ),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     Icons.local_fire_department,
-                    color: Colors.deepOrange,
+                    color: _isChecklistCompleteToday
+                        ? Colors.deepOrange
+                        : Colors.grey,
                     size: 24,
                   ),
-                  SizedBox(width: 6),
+
+                  const SizedBox(width: 6),
+
                   Text(
-                    '0',
+                    '$_streakCount',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
+                      color: _isChecklistCompleteToday
+                          ? Colors.deepOrange
+                          : Colors.grey,
                     ),
                   ),
                 ],
