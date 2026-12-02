@@ -24,6 +24,9 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
   TimeOfDay? _bedtime;
   TimeOfDay? _wakeUpTime;
 
+  int? _sleepQuality;
+  int? _restedRating;
+
   DreamMood? _dreamMood;
   SleepNoteImpact? _sleepNoteImpact;
 
@@ -222,7 +225,10 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
         const SizedBox(height: 4),
         Text(
           description,
-          style: Theme.of(context).textTheme.bodySmall,
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.primary,
+          )
         ),
         const SizedBox(height: 10),
         Wrap(

@@ -146,6 +146,7 @@ class _SleepAppTrackerState extends State<SleepAppTracker> {
             colorScheme: ColorScheme.fromSeed(
               seedColor: _settings.theme.backgroundColor,
               primary: _settings.theme.textColor,
+              primaryContainer: _settings.theme.buttonBackground,
               secondaryContainer: _settings.theme.backgroundColor,
               tertiaryContainer: _settings.theme.boxBackground,
             ),
@@ -185,7 +186,23 @@ class _SleepAppTrackerState extends State<SleepAppTracker> {
             filledButtonTheme: FilledButtonThemeData(
               style: FilledButton.styleFrom(
                 backgroundColor: _settings.theme.buttonBackground,
+                foregroundColor: _settings.theme.textColor,
               ),
+            ),
+
+            switchTheme: SwitchThemeData(
+              thumbColor: MaterialStateProperty.resolveWith((states) {
+                if (states.contains(MaterialState.selected)) {
+                  return _settings.theme.topBarBackground;
+                }
+                return _settings.theme.boxBackground;
+              }),
+              trackColor: MaterialStateProperty.resolveWith((states) {
+                if (states.contains(MaterialState.selected)) {
+                  return _settings.theme.buttonBackground;
+                }
+                return _settings.theme.buttonBackground;
+              }),
             ),
           ),
           home: const SplashScreen(),
